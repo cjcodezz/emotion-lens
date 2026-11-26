@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Emotion Lens</title>
+<style>
+  :root{
+    --bg:#f6f7fb; --card:#fff; --ink:#151a2d; --muted:#5d6480; --line:#e3e6f0;
+    --brand:#2b3a8f; --brand2:#4f63d9; --pos:#1f9d6b; --neg:#d64545; --amb:#d79a1e; --neu:#8a90a6;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+  header{background:linear-gradient(120deg,#1d2766,#3346b8);color:#fff;padding:28px 0 26px}
+  header .tag{font-size:13px;letter-spacing:.08em;text-transform:uppercase;opacity:.8}
+  header h1{margin:6px 0 4px;font-size:30px;line-height:1.2}
+  header h2{margin:0 0 14px;font-size:17px;font-weight:500;opacity:.92}
+  .team{display:flex;flex-wrap:wrap;gap:8px}
+  .team span{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);padding:4px 12px;border-radius:999px;font-size:14px}
+  nav{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line)}
+  nav .wrap{display:flex;gap:4px;overflow-x:auto}
+  nav button{border:0;background:none;padding:14px 16px;font:inherit;font-weight:600;color:var(--muted);cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap}
+  nav button.on{color:var(--brand);border-bottom-color:var(--brand)}
+  section{display:none;padding:26px 0 40px}
+  section.on{display:block}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;margin-bottom:18px}
+  h3{margin:0 0 12px;font-size:19px}
+  textarea{width:100%;min-height:96px;border:1px solid var(--line);border-radius:10px;padding:12px;font:inherit;resize:vertical}
+  textarea:focus{outline:2px solid var(--brand2);border-color:transparent}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 14px}
+  .chip{border:1px solid var(--line);background:#f1f3fa;border-radius:999px;padding:5px 12px;font-size:14px;cursor:pointer}
+  .chip:hover{border-color:var(--brand2)}
+  .btn{background:var(--brand);color:#fff;border:0;border-radius:10px;padding:11px 22px;font:inherit;font-weight:600;cursor:pointer}
+  .btn:disabled{opacity:.5;cursor:wait}
+  .status{font-size:14px;color:var(--muted);margin-left:12px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  @media(max-width:760px){.grid2{grid-template-columns:1fr} header h1{font-size:24px}}
+  .bar{display:grid;grid-template-columns:150px 1fr 52px;align-items:center;gap:10px;margin:7px 0;font-size:15px}
+  .bar .track{background:#eef0f7;border-radius:6px;height:16px;overflow:hidden}
+  .bar .fill{height:100%;border-radius:6px;transition:width .5s}
+  .bar .v{text-align:right;font-variant-numeric:tabular-nums;color:var(--muted)}
+  .big{display:flex;align-items:center;gap:14px;margin-bottom:10px}
+  .big .emo{font-size:44px;line-height:1}
+  .big .name{font-size:26px;font-weight:700;text-transform:capitalize}
+  .pill{display:inline-block;padding:3px 10px;border-radius:999px;font-size:13px;font-weight:600;color:#fff}
+  .mono{font-family:ui-monospace,Menlo,monospace;font-size:14px;background:#f4f5fa;border-radius:8px;padding:10px;word-break:break-word}
+  .steps{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+  @media(max-width:760px){.steps{grid-template-columns:1fr}}
+  .step{background:#f4f6fd;border:1px solid var(--line);border-radius:12px;padding:14px}
+  .step b{display:block;color:var(--brand);margin-bottom:4px}
+  .step small{color:var(--muted);font-size:13.5px}
+  table{width:100%;border-collapse:collapse;font-size:15px}
+  th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line)}
+  th{color:var(--muted);font-weight:600;font-size:13px;text-transform:uppercase;letter-spacing:.04em}
+  tr.best td{background:#eef6f1;font-weight:600}
+  .muted{color:var(--muted)}
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+  @media(max-width:760px){.kpis{grid-template-columns:1fr 1fr}}
+  .kpi{background:#f4f6fd;border-radius:12px;padding:14px}
+  .kpi b{display:block;font-size:26px;color:var(--brand)}
+  .kpi span{font-size:13.5px;color:var(--muted)}
+  .stack{display:flex;height:26px;border-radius:8px;overflow:hidden;margin:8px 0}
+  .stack div{display:flex;align-items:center;justify-content:center;color:#fff;font-size:13px;font-weight:600}
+  .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13.5px;color:var(--muted)}
+  .legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}
+  .loading{background:#fff8e6;border:1px solid #f1dca4;color:#7a5a00;border-radius:10px;padding:10px 14px;margin-bottom:16px;font-size:14px}
+  .loading.ok{background:#eaf7f0;border-color:#b9e2cc;color:#16603f}
+  .prog{height:6px;background:#f1e3b8;border-radius:4px;margin-top:6px;overflow:hidden}
+  .prog div{height:100%;background:#d79a1e;width:0}
+  footer{text-align:center;color:var(--muted);font-size:13px;padding:20px 0 30px}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="tag">Project Demo · B.Tech AI &amp; DS · Arya College of Engineering &amp; I.T., Jaipur</div>
+    <h1>Beyond Sentiment</h1>
+    <h2>Deep Learning Architectures for Granular Emotion Detection in Social Media Discourse</h2>
+    <div class="team">
+      <span>Bhupesh Kumar · 23EARAD033</span>
+      <span>Chirag Bhawnani · 23EARAD035</span>
+      <span>Chirag Jain · 23EARAD036</span>
+    </div>
+  </div>
+</header>
+
+<nav><div class="wrap">
+  <button class="on" data-tab="live">Live Demo</button>
+  <button data-tab="batch">Analyse a Comment Section</button>
+  <button data-tab="how">How It Works</button>
+  <button data-tab="results">Results</button>
+</div></nav>
+
+<main class="wrap">
+  <div id="loadbox" class="loading">Loading the RoBERTa emotion model (runs fully on this laptop, no internet needed)…<div class="prog"><div id="progbar"></div></div></div>
+
+  <!-- LIVE -->
+  <section id="live" class="on">
+    <div class="card">
+      <h3>Type or pick a social media comment</h3>
+      <textarea id="txt" placeholder="e.g. Bro this update is so bad, I lost all my saved posts 😡">Finally got placed after 6 months of trying!! Thank you everyone who believed in me 🙏❤️</textarea>
+      <div class="chips" id="chips"></div>
+      <button class="btn" id="go" disabled>Detect emotions</button><span class="status" id="st"></span>
+    </div>
+    <div class="grid2" id="out" style="display:none">
+      <div class="card">
+        <div class="big"><div class="emo" id="bigEmo"></div><div><div class="name" id="bigName"></div><span class="pill" id="bigSent"></span></div></div>
+        <p class="muted" style="margin:6px 0 4px;font-size:14px">Plain sentiment analysis would only say <b id="plainSent"></b>. The model gives the exact emotion(s):</p>
+        <div id="bars"></div>
+      </div>
+      <div class="card">
+        <h3>What the model saw</h3>
+        <p class="muted" style="margin:0 0 6px;font-size:14px">Original comment</p>
+        <div class="mono" id="orig"></div>
+        <p class="muted" style="margin:12px 0 6px;font-size:14px">After pre-processing (URLs / @mentions removed, emojis → words)</p>
+        <div class="mono" id="clean"></div>
+        <p class="muted" style="margin:12px 0 0;font-size:14px">Multi-label output: every emotion gets its own probability (sigmoid), so one comment can carry more than one emotion. Emotions above 30% are counted as detected.</p>
+        <p class="muted" style="margin:8px 0 0;font-size:14px">Inference time: <b id="ms"></b></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- BATCH -->
+  <section id="batch">
+    <div class="card">
+      <h3>Paste a comment section (one comment per line)</h3>
+      <textarea id="batchTxt" style="min-height:190px"></textarea>
+      <div style="margin-top:12px"><button class="btn" id="goBatch" disabled>Analyse all comments</button><span class="status" id="stB"></span></div>
+    </div>
+    <div id="batchOut" style="display:none">
+      <div class="grid2">
+        <div class="card"><h3>Overall mood</h3>
+          <div class="stack" id="stack"></div>
+          <div class="legend"><span><i style="background:var(--pos)"></i>Positive</span><span><i style="background:var(--neg)"></i>Negative</span><span><i style="background:var(--amb)"></i>Ambiguous</span><span><i style="background:var(--neu)"></i>Neutral</span></div>
+          <h3 style="margin-top:20px">Top emotions in this thread</h3>
+          <div id="distBars"></div>
+        </div>
+        <div class="card"><h3>Comment by comment</h3>
+          <div style="max-height:460px;overflow:auto"><table><thead><tr><th>Comment</th><th>Emotion</th></tr></thead><tbody id="tbody"></tbody></table></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW -->
+  <section id="how">
+    <div class="card">
+      <h3>Problem</h3>
+      <p style="margin:0">Sentiment analysis only says <b>positive / negative / neutral</b>. But "anger" and "fear" are both negative and need very different responses. This project detects <b>27 fine-grained emotions + neutral</b> in social media comments.</p>
+    </div>
+    <div class="card">
+      <h3>Pipeline</h3>
+      <div class="steps">
+        <div class="step"><b>1 · Data</b><small>GoEmotions: 58,000 Reddit comments, 27 emotions + neutral (Google, ACL 2020)</small></div>
+        <div class="step"><b>2 · Pre-processing</b><small>Remove URLs, @mentions, special chars; emoji → text; lowercase; tokenize; lemmatize</small></div>
+        <div class="step"><b>3 · Baselines</b><small>TF-IDF (10k uni+bigrams) → Linear SVM and Random Forest (100 trees)</small></div>
+        <div class="step"><b>4 · RoBERTa</b><small>roberta-base fine-tuned, sigmoid head for 28 labels, AdamW lr 2e-5, BCE loss</small></div>
+        <div class="step"><b>5 · Evaluate</b><small>80-10-10 split; Accuracy, Precision, Recall, Macro-F1 (handles class imbalance)</small></div>
+      </div>
+    </div>
+    <div class="grid2">
+      <div class="card"><h3>Why RoBERTa wins</h3>
+        <p style="margin:0">TF-IDF treats every word separately, so rare emotions like <i>grief</i> or <i>relief</i> get lost. RoBERTa reads the whole sentence with self-attention, so it understands context, slang and sarcasm much better.</p></div>
+      <div class="card"><h3>Ethics</h3>
+        <p style="margin:0">Public comments are anonymised before training; Reddit users are not globally representative, so the model can carry cultural bias; emotion-aware AI must not be used for manipulative targeting.</p></div>
+    </div>
+    <div class="card"><h3>About this demo</h3>
+      <p style="margin:0" class="muted">The live demo runs a RoBERTa-base model fine-tuned on GoEmotions, the same architecture and dataset as the paper. It runs directly in the browser with Transformers.js + ONNX Runtime (8-bit quantised, ~125 MB), so no server or internet is needed.</p></div>
+  </section>
+
+  <!-- RESULTS -->
+  <section id="results">
+    <div class="kpis" style="margin-bottom:18px">
+      <div class="kpi"><b>58k</b><span>social media comments</span></div>
+      <div class="kpi"><b>28</b><span>labels (27 emotions + neutral)</span></div>
+      <div class="kpi"><b>81.7%</b><span>RoBERTa accuracy</span></div>
+      <div class="kpi"><b>0.76</b><span>RoBERTa Macro-F1</span></div>
+    </div>
+    <div class="grid2">
+      <div class="card"><h3>Comparative performance</h3>
+        <table>
+          <thead><tr><th>Model</th><th>Accuracy</th><th>Precision</th><th>Recall</th><th>Macro F1</th></tr></thead>
+          <tbody>
+            <tr><td>SVM (Linear)</td><td>68.4%</td><td>0.65</td><td>0.58</td><td>0.61</td></tr>
+            <tr><td>Random Forest</td><td>65.2%</td><td>0.67</td><td>0.49</td><td>0.56</td></tr>
+            <tr class="best"><td>RoBERTa</td><td>81.7%</td><td>0.79</td><td>0.74</td><td>0.76</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="card"><h3>Macro-F1 by model</h3>
+        <div class="bar"><span>SVM</span><div class="track"><div class="fill" style="width:61%;background:#9aa3c7"></div></div><span class="v">0.61</span></div>
+        <div class="bar"><span>Random Forest</span><div class="track"><div class="fill" style="width:56%;background:#9aa3c7"></div></div><span class="v">0.56</span></div>
+        <div class="bar"><span>RoBERTa</span><div class="track"><div class="fill" style="width:76%;background:var(--brand)"></div></div><span class="v">0.76</span></div>
+        <p class="muted" style="font-size:14px;margin:12px 0 0">Main confusions: <i>annoyance ↔ anger</i> and <i>optimism ↔ joy</i>, emotions that even human labellers disagree on.</p>
+      </div>
+    </div>
+    <div class="card"><h3>Future scope</h3><p style="margin:0">Multimodal emotion detection (text + audio + video), Hindi / Hinglish code-mixed comments, and real-time dashboards for brands and colleges.</p></div>
+  </section>
+</main>
+<footer>Emotion Lens · Built by <a href="https://github.com/cjcodezz">Chirag Jain</a> · runs 100% in your browser</footer>
+
+<script type="module">
+import { pipeline, env } from './lib/transformers.min.js';
+
+env.allowRemoteModels = true;
+env.allowLocalModels = false;
+env.backends.onnx.wasm.wasmPaths = new URL('./lib/', location.href).href;
+
+const EMOJI = {admiration:'🤩',amusement:'😂',anger:'😡',annoyance:'😒',approval:'👍',caring:'🤗',confusion:'😕',curiosity:'🤔',desire:'😍',disappointment:'😞',disapproval:'👎',disgust:'🤢',embarrassment:'😳',excitement:'🥳',fear:'😨',gratitude:'🙏',grief:'💔',joy:'😄',love:'❤️',nervousness:'😬',optimism:'🌤️',pride:'🦁',realization:'💡',relief:'😮‍💨',remorse:'😔',sadness:'😢',surprise:'😲',neutral:'😐'};
+const GROUP = {};
+'admiration amusement approval caring desire excitement gratitude joy love optimism pride relief'.split(' ').forEach(e=>GROUP[e]='pos');
+'anger annoyance disappointment disapproval disgust embarrassment fear grief nervousness remorse sadness'.split(' ').forEach(e=>GROUP[e]='neg');
+'confusion curiosity realization surprise'.split(' ').forEach(e=>GROUP[e]='amb');
+GROUP.neutral='neu';
+const GNAME = {pos:'Positive',neg:'Negative',amb:'Ambiguous',neu:'Neutral'};
+const GCOL = {pos:'var(--pos)',neg:'var(--neg)',amb:'var(--amb)',neu:'var(--neu)'};
+
+// emoji -> words (pre-processing step from the paper)
+const EMO2TXT = {'😂':' face with tears of joy ','🤣':' rolling on the floor laughing ','❤️':' red heart ','❤':' red heart ','😍':' heart eyes ','😡':' angry face ','😠':' angry face ','😢':' crying face ','😭':' loudly crying face ','🙏':' thank you ','👍':' thumbs up ','👎':' thumbs down ','🔥':' fire ','😊':' smiling face ','😅':' nervous laugh ','🤔':' thinking face ','😮':' surprised face ','😲':' astonished face ','😨':' fearful face ','😱':' screaming in fear ','🙄':' rolling eyes ','🎉':' celebration ','🥳':' party face ','👏':' clapping hands ','💔':' broken heart ','🥺':' pleading face ','😒':' unamused face ','🤢':' nauseated face ','🤮':' vomiting face ','💀':' skull ','😐':' neutral face ','😔':' pensive face ','😞':' disappointed face ','🤡':' clown face ','😴':' sleeping face ','🤗':' hugging face ','😬':' grimacing face ','😳':' flushed face ','✨':' sparkles ','💯':' hundred points '};
+function preprocess(t){
+  let s = t.replace(/https?:\/\/\S+|www\.\S+/g,' ').replace(/@\w+/g,' ').replace(/#(\w+)/g,'$1');
+  for (const [e,w] of Object.entries(EMO2TXT)) s = s.split(e).join(w);
+  s = s.replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu,' ');
+  return s.replace(/\s+/g,' ').trim();
+}
+
+const SAMPLES = [
+  'Finally got placed after 6 months of trying!! Thank you everyone who believed in me 🙏❤️',
+  'Bro this update is so bad, I lost all my saved posts 😡',
+  'I\'m really scared I will fail the exam tomorrow 😨',
+  'I miss my grandfather so much, he passed away last year 💔',
+  'How do I apply for the scholarship? The link isn\'t working 🤔',
+  'This video is hilarious 😂😂',
+  'Proud of my little sister, she topped the state board!',
+  'Ugh, the delivery is late again. Third time this month.',
+];
+const BATCH = `Loved the fest this year, the DJ night was amazing 🔥
+When will the admit cards be released? 🤔
+Canteen food quality is really bad these days, please do something
+Congratulations to the placement team, great work 👏
+I'm so nervous about the viva tomorrow 😬
+Why was the bus cancelled without any notice?? 😡
+Thank you sir for the extra classes, they really helped 🙏
+Wow I didn't know our college had a robotics lab!
+That speech by the alumni was so inspiring
+The wifi in the library hasn't worked for a week
+Haha the anchor's jokes were the best part 😂
+Sad that this is our last year here 😢`;
+
+const $ = id => document.getElementById(id);
+const chips = $('chips');
+SAMPLES.forEach(s=>{const b=document.createElement('button');b.className='chip';b.textContent=s.length>48?s.slice(0,46)+'…':s;b.onclick=()=>{$('txt').value=s;run();};chips.appendChild(b);});
+$('batchTxt').value = BATCH;
+
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));
+  document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===b.dataset.tab));
+});
+
+let clf;
+const files = {};
+async function load(){
+  try{
+    clf = await pipeline('text-classification','SamLowe/roberta-base-go_emotions-onnx',{dtype:'q8',device:'wasm',
+      progress_callback:p=>{ if(p.status==='progress' && p.total){files[p.file]=[p.loaded,p.total];
+        let l=0,t=0;for(const [a,b] of Object.values(files)){l+=a;t+=b;} $('progbar').style.width=(100*l/t).toFixed(1)+'%';}}});
+    await clf('warm up', {top_k:null});
+    $('loadbox').className='loading ok'; $('loadbox').textContent='✓ RoBERTa emotion model loaded and running locally in the browser.';
+    $('go').disabled=false; $('goBatch').disabled=false;
+    window.__ready = true;
+    run();
+  }catch(e){ console.error(e); $('loadbox').textContent='Could not load the model: '+e.message+' (start the demo with start.command, not by opening the file directly).'; window.__err=String(e); }
+}
+
+async function scores(text){
+  const out = await clf(preprocess(text)||text, {top_k:null});
+  return out.sort((a,b)=>b.score-a.score);
+}
+function barHTML(label, val, col, text){
+  return `<div class="bar"><span>${EMOJI[label]||''} ${label}</span><div class="track"><div class="fill" style="width:${(val*100).toFixed(1)}%;background:${col}"></div></div><span class="v">${text}</span></div>`;
+}
+async function run(){
+  const t = $('txt').value.trim(); if(!t||!clf) return;
+  $('go').disabled=true; $('st').textContent='Analysing…';
+  const t0=performance.now(); const r = await scores(t); const ms=performance.now()-t0;
+  const top=r[0];
+  $('bigEmo').textContent=EMOJI[top.label]; $('bigName').textContent=top.label;
+  const g=GROUP[top.label]; $('bigSent').textContent=GNAME[g]+' emotion'; $('bigSent').style.background=GCOL[g];
+  // plain sentiment = sum per group
+  const gs={pos:0,neg:0,amb:0,neu:0}; r.forEach(x=>gs[GROUP[x.label]]+=x.score);
+  const pg=Object.entries(gs).sort((a,b)=>b[1]-a[1])[0][0];
+  $('plainSent').textContent='"'+GNAME[pg]+'"';
+  $('bars').innerHTML = r.slice(0,6).map(x=>barHTML(x.label,x.score,x.score>=.3?GCOL[GROUP[x.label]]:'#c4c9db',(x.score*100).toFixed(1)+'%')).join('');
+  $('orig').textContent=t; $('clean').textContent=preprocess(t);
+  $('ms').textContent=ms.toFixed(0)+' ms';
+  $('out').style.display='grid'; $('go').disabled=false; $('st').textContent='';
+}
+$('go').onclick=run;
+$('txt').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.metaKey||e.ctrlKey))run();});
+
+$('goBatch').onclick = async ()=>{
+  const lines=$('batchTxt').value.split('\n').map(s=>s.trim()).filter(Boolean); if(!lines.length) return;
+  $('goBatch').disabled=true;
+  const rows=[]; const cnt={}; const gc={pos:0,neg:0,amb:0,neu:0};
+  for(let i=0;i<lines.length;i++){
+    $('stB').textContent=`Analysing ${i+1} / ${lines.length}…`;
+    const r=await scores(lines[i]); const top=r[0];
+    rows.push([lines[i],top]); cnt[top.label]=(cnt[top.label]||0)+1; gc[GROUP[top.label]]++;
+  }
+  const n=lines.length;
+  $('stack').innerHTML=['pos','neg','amb','neu'].filter(k=>gc[k]).map(k=>`<div style="width:${100*gc[k]/n}%;background:${GCOL[k]}">${Math.round(100*gc[k]/n)}%</div>`).join('');
+  const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1]);
+  $('distBars').innerHTML=top.map(([l,c])=>barHTML(l,c/top[0][1],GCOL[GROUP[l]],c)).join('');
+  $('tbody').innerHTML=rows.map(([t,x])=>`<tr><td>${t.replace(/</g,'&lt;')}</td><td style="white-space:nowrap"><span class="pill" style="background:${GCOL[GROUP[x.label]]}">${EMOJI[x.label]} ${x.label}</span></td></tr>`).join('');
+  $('batchOut').style.display='block'; $('stB').textContent=`Done: ${n} comments`; $('goBatch').disabled=false;
+  window.__batchDone=true;
+};
+
+load();
+</script>
+</body>
+</html>
