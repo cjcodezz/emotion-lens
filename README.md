@@ -1,6 +1,6 @@
 # Emotion Lens — 28-class emotion detection beyond positive/negative
 
-**Live demo → https://emotion-lens.vercel.app**
+**Live demo → https://cj-emotion-lens.vercel.app**
 
 Sentiment analysis collapses text into *positive / negative / neutral*. Emotion Lens detects **28 fine-grained emotions** (GoEmotions taxonomy: admiration, gratitude, nervousness, remorse, curiosity, …) using a **RoBERTa-base model fine-tuned for multi-label classification** (sigmoid head, BCE loss). It runs **fully in the browser** through transformers.js and ONNX Runtime WebAssembly, with int8-quantized weights.
 
